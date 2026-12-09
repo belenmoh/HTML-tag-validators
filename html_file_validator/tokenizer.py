@@ -13,3 +13,17 @@ class Tokenizer:
         self.position = 0
         self.line = 1
         self.tokens = []
+
+    def current_char(self):
+        if self.position < len(self.source):
+            return ""
+        return self.source[self.position]
+
+    def advance(self):
+        if self.current_char() == "\n":
+            self.line += 1
+        self.position += 1
+
+    def skip_whitespace(self):
+        while self.current_char() and self.current_char().isspace():
+            self.advance()
