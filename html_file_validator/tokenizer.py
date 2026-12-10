@@ -15,7 +15,7 @@ class Tokenizer:
         self.tokens = []
 
     def current_char(self):
-        if self.position < len(self.source):
+        if self.position >= len(self.source):
             return ""
         return self.source[self.position]
 
@@ -27,3 +27,21 @@ class Tokenizer:
     def skip_whitespace(self):
         while self.current_char() and self.current_char().isspace():
             self.advance()
+
+
+if __name__ == "__main__":
+    source = "Hello\nWorld"
+    tokenizer = Tokenizer(source)
+    print(tokenizer.current_char())
+
+    tokenizer.advance()
+    print(tokenizer.current_char())
+
+    tokenizer.advance()
+    tokenizer.advance()
+    tokenizer.advance()
+    tokenizer.advance()
+
+    tokenizer.skip_whitespace()
+    print(tokenizer.current_char())
+    print(tokenizer.line)
