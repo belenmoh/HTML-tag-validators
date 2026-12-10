@@ -40,6 +40,23 @@ class Tokenizer:
             token = Token("TEXT", text, start_line)
             self.tokens.append(token)
 
+    def read_opening_tag(self):
+        start_line = self.line
+
+        self.advance()
+        tag_content = ""
+        while self.current_char() and self.current_char() != ">":
+            tag_content += self.current_char()
+            self.advance()
+
+        if self.current_char() == "":
+            return
+            
+        self.advance()
+        tag_name = tag_content.strip().split()[0]
+
+        token = Token("OPEN_TAG", tag_name.lower(), start_line)
+        self.tokens.append(token)
 
 if __name__ == "__main__":
     source = "Hello world<p>"
