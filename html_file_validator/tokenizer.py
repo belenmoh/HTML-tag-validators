@@ -77,14 +77,16 @@ class Tokenizer:
 
         token = Token("CLOSE_TAG", tag_name, start_line)
         self.tokens.append(token)
-        
+
+
 if __name__ == "__main__":
-    source = "<p><h1><div>"
+    source = "</p></h1></div>"
     tokenizer = Tokenizer(source)
 
-    tokenizer.read_opening_tag()
-    tokenizer.read_opening_tag()
-    tokenizer.read_opening_tag()
+    tokenizer.read_closing_tag()
+    tokenizer.read_closing_tag()
+    tokenizer.read_closing_tag()
 
     for token in tokenizer.tokens:
         print(token)
+
