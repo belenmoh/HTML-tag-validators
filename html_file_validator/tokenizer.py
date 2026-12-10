@@ -53,6 +53,8 @@ class Tokenizer:
             return
             
         self.advance()
+
+        tag_content = tag_content.strip()
         tag_name = tag_content.strip().split()[0]
 
         token = Token("OPEN_TAG", tag_name.lower(), start_line)
@@ -136,20 +138,12 @@ class Tokenizer:
 
         return self.tokens
 
-source = """<!DOCTYPE html>
-<html>
-<head>
-    <title>My Website</title>
-</head>
-<body>
-    <h1>Hello World</h1>
-    <!-- This is a comment -->
-</body>
-</html>"""
+source = '<p class="intro" id="first">'
 
 tokenizer = Tokenizer(source)
-
 tokens = tokenizer.tokenize()
 
 for token in tokens:
     print(token)
+
+    
