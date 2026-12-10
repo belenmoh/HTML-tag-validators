@@ -28,20 +28,24 @@ class Tokenizer:
         while self.current_char() and self.current_char().isspace():
             self.advance()
 
+    def read_text(self):
+        start_line = self.line
+        text = ""
+
+        while self.current_char() and self.current_char() != "<":
+            text += self.current_char()
+            self.advance()
+
+        if text:
+            token = Token("TEXT", text, start_line)
+            self.tokens.append(token)
+
 
 if __name__ == "__main__":
-    source = "Hello\nWorld"
+    source = "Hello world<p>"
     tokenizer = Tokenizer(source)
-    print(tokenizer.current_char())
 
-    tokenizer.advance()
-    print(tokenizer.current_char())
+    tokenizer.read_text()
 
-    tokenizer.advance()
-    tokenizer.advance()
-    tokenizer.advance()
-    tokenizer.advance()
-
-    tokenizer.skip_whitespace()
-    print(tokenizer.current_char())
-    print(tokenizer.line)
+    for token in tokenizer.tokens:
+        print(token)
