@@ -58,11 +58,14 @@ class Tokenizer:
         token = Token("OPEN_TAG", tag_name.lower(), start_line)
         self.tokens.append(token)
 
+
 if __name__ == "__main__":
-    source = "Hello world<p>"
+    source = "<p><h1><div>"
     tokenizer = Tokenizer(source)
 
-    tokenizer.read_text()
+    tokenizer.read_opening_tag()
+    tokenizer.read_opening_tag()
+    tokenizer.read_opening_tag()
 
     for token in tokenizer.tokens:
         print(token)
