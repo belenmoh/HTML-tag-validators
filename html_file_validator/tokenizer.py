@@ -78,6 +78,31 @@ class Tokenizer:
         token = Token("CLOSE_TAG", tag_name, start_line)
         self.tokens.append(token)
 
+    def read_comment(self):
+        start_line = self.line
+
+        for i in range(4):
+            self.advance()
+
+        comment_text = ""
+        while self.current_char():
+            if self.source[self.position:self.position + 3] == "-->":
+                for i in range(3):
+                    self.advance()
+
+                token = Token("COMMENT", comment_text, start_line)
+                self.tokens.append(token)
+                return
+            comment_text += self.current_char()
+            self.advance()
+
+source = "<!-- This is a comment -->"
+
+tokenizer = Tokenizer(source)
+tokenizer.read_comment()
+
+for token in tokenizer.tokens:
+    print(token)
 
 if __name__ == "__main__":
     source = "</p></h1></div>"
