@@ -116,10 +116,40 @@ class Tokenizer:
         token = Token("DOCTYPE", doctype_text, start_line)
         self.tokens.append(token)
 
-source = "<!DOCTYPE html>"
+    def tokenize(self):
+        while self.current_char():
+
+            if self.current_char() != "<":
+                self.read_text()
+
+            elif self.source[self.position:self.position + 4] == "<!--":
+                self.read_comment()
+
+            elif self.source[self.position:self.position + 9].lower() == "<!doctype":
+                self.read_doctype()
+
+            elif self.source[self.position:self.position + 2] == "</":
+                self.read_closing_tag()
+
+            else:
+                self.read_opening_tag()
+
+        return self.tokens
+
+source = """<!DOCTYPE html>
+<html>
+<head>
+    <title>My Website</title>
+</head>
+<body>
+    <h1>Hello World</h1>
+    <!-- This is a comment -->
+</body>
+</html>"""
 
 tokenizer = Tokenizer(source)
-tokenizer.read_doctype()
 
-for token in tokenizer.tokens:
+tokens = tokenizer.tokenize()
+
+for token in tokens:
     print(token)
