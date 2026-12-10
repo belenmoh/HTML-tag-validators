@@ -58,7 +58,26 @@ class Tokenizer:
         token = Token("OPEN_TAG", tag_name.lower(), start_line)
         self.tokens.append(token)
 
+    def read_closing_tag(self):
+        start_line = self.line
 
+        self.advance()
+        self.advance()
+
+        tag_name = ""
+        while self.current_char() and self.current_char() != ">":
+            tag_name += self.current_char()
+            self.advance()
+
+        if self.current_char() == "":
+            return
+
+        self.advance()
+        tag_name = tag_name.strip().lower()
+
+        token = Token("CLOSE_TAG", tag_name, start_line)
+        self.tokens.append(token)
+        
 if __name__ == "__main__":
     source = "<p><h1><div>"
     tokenizer = Tokenizer(source)
