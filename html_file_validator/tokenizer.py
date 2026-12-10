@@ -96,22 +96,30 @@ class Tokenizer:
             comment_text += self.current_char()
             self.advance()
 
-source = "<!-- This is a comment -->"
+    def read_doctype(self):
+        start_line = self.line
+
+        for i in range(9):
+            self.advance()
+
+        doctype_text = ""
+        while self.current_char() and self.current_char() != ">":
+            doctype_text += self.current_char()
+            self.advance()
+
+        if self.current_char() == "":
+            return
+
+        self.advance()
+
+        doctype_text = doctype_text.strip().lower()
+        token = Token("DOCTYPE", doctype_text, start_line)
+        self.tokens.append(token)
+
+source = "<!DOCTYPE html>"
 
 tokenizer = Tokenizer(source)
-tokenizer.read_comment()
+tokenizer.read_doctype()
 
 for token in tokenizer.tokens:
     print(token)
-
-if __name__ == "__main__":
-    source = "</p></h1></div>"
-    tokenizer = Tokenizer(source)
-
-    tokenizer.read_closing_tag()
-    tokenizer.read_closing_tag()
-    tokenizer.read_closing_tag()
-
-    for token in tokenizer.tokens:
-        print(token)
-
