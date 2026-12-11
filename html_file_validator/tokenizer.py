@@ -56,8 +56,12 @@ class Tokenizer:
 
         tag_content = tag_content.strip()
         tag_name = tag_content.strip().split()[0]
+        void_tags = ["br", "hr", "img", "meta", "link", "input"]
 
-        token = Token("OPEN_TAG", tag_name.lower(), start_line)
+        if tag_name in void_tags:
+            token = Token("VOID_TAG", tag_name, start_line)
+        else:
+            token = Token("OPEN_TAG", tag_name.lower(), start_line)
         self.tokens.append(token)
 
     def read_closing_tag(self):
@@ -138,12 +142,10 @@ class Tokenizer:
 
         return self.tokens
 
-source = '<p class="intro" id="first">'
+source = '<div><br><img src="photo.jpg"><hr /></div>'
 
 tokenizer = Tokenizer(source)
 tokens = tokenizer.tokenize()
 
 for token in tokens:
     print(token)
-
-    
