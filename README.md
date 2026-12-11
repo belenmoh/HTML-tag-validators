@@ -1,4 +1,4 @@
-# HTML File Validator
+# HTML-Tag-Validator
 
 ## Description
 A Python command-line application that checks HTML files for structural and syntax errors using a stack data structure.
