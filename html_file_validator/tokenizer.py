@@ -45,7 +45,18 @@ class Tokenizer:
 
         self.advance()
         tag_content = ""
-        while self.current_char() and self.current_char() != ">":
+        quote = ""
+
+        while self.current_char():
+            char = self.current_char()
+            if char == '"' or char == "'":
+                if quote == "":
+                    quote = char
+                elif quote == char:
+                    quote = ""
+
+            if char == ">" and quote == "":
+                break
             tag_content += self.current_char()
             self.advance()
 
@@ -55,7 +66,7 @@ class Tokenizer:
         self.advance()
 
         tag_content = tag_content.strip()
-        tag_name = tag_content.strip().split()[0]
+        tag_name = tag_content.strip().split()[0].lower()
         void_tags = ["br", "hr", "img", "meta", "link", "input"]
 
         if tag_name in void_tags:
@@ -142,7 +153,7 @@ class Tokenizer:
 
         return self.tokens
 
-source = '<div><br><img src="photo.jpg"><hr /></div>'
+source = '<p title="3 > 2">Hello</p>'
 
 tokenizer = Tokenizer(source)
 tokens = tokenizer.tokenize()
