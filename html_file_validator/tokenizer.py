@@ -28,6 +28,38 @@ class Tokenizer:
         while self.current_char() and self.current_char().isspace():
             self.advance()
 
+    def valid_attributes(self, attributes):
+        i = 0
+
+        while i < len(attributes):
+            while i < len(attributes) and attributes[i].isspace():
+                i += 1
+            if i >= len(attributes):
+                break
+            start = i
+            while i < len(attributes) and not attributes[i].isspace() and attributes[i] != "=":
+                i += 1
+            if start == i:
+                return False
+            while i < len(attributes) and attributes[i].isspace():
+                i += 1
+            if i >= len(attributes) or attributes[i] != "=":
+                return False
+            i += 1
+            while i < len(attributes) and attributes[i].isspace():
+                i += 1
+            if i >= len(attributes) or attributes[i] not in ["'", '"']:
+                return False
+            quote = attributes[i]
+            i += 1
+
+            while i < len(attributes) and attributes[i] != quote:
+                i += 1
+            if i >= len(attributes):
+                return False
+            i += 1
+        return True
+
     def read_text(self):
         start_line = self.line
         text = ""
@@ -66,9 +98,23 @@ class Tokenizer:
             return
             
         self.advance()
-
         tag_content = tag_content.strip()
-        tag_name = tag_content.strip().split()[0].lower()
+
+        if tag_content.endswith("/"):
+            tag_content = tag_content[:-1].strip()
+
+        parts = tag_content.split(None, 1)
+        tag_name = parts[0].lower()
+        attributes = ""
+
+        if len(parts) > 1:
+            attributes = parts[1]
+
+        if not self.valid_attributes(attributes):
+            token = Token("ERROR", "Invalid attribute formatting", start_line)
+            self.tokens.append(token)
+            return
+        
         void_tags = ["br", "hr", "img", "meta", "link", "input"]
 
         if tag_name in void_tags:
@@ -160,18 +206,3 @@ class Tokenizer:
                 self.read_opening_tag()
 
         return self.tokens
-
-test_cases = [
-    '<p class="intro"',       # Unfinished opening tag
-    '</p',                    # Unfinished closing tag
-    '<!DOCTYPE html',         # Unfinished DOCTYPE
-    '<!-- This is a comment'  # Unfinished comment
-]
-
-for source in test_cases:
-    print("\nTesting:", source)
-    tokenizer = Tokenizer(source)
-    tokens = tokenizer.tokenize()
-
-    for token in tokens:
-        print(token)
