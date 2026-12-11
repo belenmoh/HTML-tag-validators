@@ -61,6 +61,8 @@ class Tokenizer:
             self.advance()
 
         if self.current_char() == "":
+            token = Token("ERROR", "Unfinished opening tag", start_line)
+            self.tokens.append(token)
             return
             
         self.advance()
@@ -87,6 +89,8 @@ class Tokenizer:
             self.advance()
 
         if self.current_char() == "":
+            token = Token("ERROR", "Unfinished closing tag", start_line)
+            self.tokens.append(token)
             return
 
         self.advance()
@@ -112,6 +116,8 @@ class Tokenizer:
                 return
             comment_text += self.current_char()
             self.advance()
+        token = Token("ERROR", "Unfinished comment", start_line)
+        self.tokens.append(token)
 
     def read_doctype(self):
         start_line = self.line
@@ -125,6 +131,8 @@ class Tokenizer:
             self.advance()
 
         if self.current_char() == "":
+            token = Token("ERROR", "Unfinished DOCTYPE declaration", start_line)
+            self.tokens.append(token)
             return
 
         self.advance()
@@ -153,10 +161,17 @@ class Tokenizer:
 
         return self.tokens
 
-source = '<p title="3 > 2">Hello</p>'
+test_cases = [
+    '<p class="intro"',       # Unfinished opening tag
+    '</p',                    # Unfinished closing tag
+    '<!DOCTYPE html',         # Unfinished DOCTYPE
+    '<!-- This is a comment'  # Unfinished comment
+]
 
-tokenizer = Tokenizer(source)
-tokens = tokenizer.tokenize()
+for source in test_cases:
+    print("\nTesting:", source)
+    tokenizer = Tokenizer(source)
+    tokens = tokenizer.tokenize()
 
-for token in tokens:
-    print(token)
+    for token in tokens:
+        print(token)
