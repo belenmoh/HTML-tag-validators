@@ -204,3 +204,15 @@ class Validator:
                 unclosed_tag[1]
             )
         return True
+
+    def validate(self):
+        if not self.validate_doctype():
+            return self.error_message
+
+        if not self.validate_structure():
+            return self.error_message
+
+        if not self.validate_tags():
+            return self.error_message
+
+        return "Valid HTML under the assignment rules."
