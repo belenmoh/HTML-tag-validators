@@ -147,6 +147,15 @@ class Tokenizer:
         self.advance()
         tag_name = tag_name.strip().lower()
 
+        if not tag_name:
+            token = Token("ERROR", "Missing closing tag name", start_line)
+            self.tokens.append(token)
+            return
+        if any(char.isspace() for char in tag_name):
+            token = Token("ERROR", "Invalid closing tag", start_line)
+            self.tokens.append(token)
+            return
+        
         token = Token("CLOSE_TAG", tag_name, start_line)
         self.tokens.append(token)
 
