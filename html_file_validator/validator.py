@@ -68,7 +68,7 @@ class Validator:
         head_closed = False
         body_seen = False
         body_closed = False
-        
+
         for token in self.tokens:
             token_type = token.token_type
             name = token.value.lower()
@@ -172,4 +172,35 @@ class Validator:
             return self.set_error("BODY element is not closed", 1)
         if not root_closed:
             return self.set_error("HTML root is not closed", 1)
+        return True
+
+    def validate_tags(self):
+        self.stack = Stack()
+
+        for token in self.tokens:
+            if token.token_type == "ERROR":
+                return self.set_error(token.value, token.line)
+            if token.token_type == "OPEN_TAG":
+                self.stack.push((token.value, token.line))
+            elif token.token_type == "CLOSE_TAG":
+                if self.stack.is_empty():
+                    return self.set_error(
+                        "Unexpected closing tag: " + token.value,
+                        token.line
+                    )
+
+                top_tag = self.stack.peek()
+                if top_tag[0] != token.value:
+                    return self.set_error(
+                        "Mismatched closing tag: " + token.value,
+                        token.line
+                    )
+                self.stack.pop()
+
+        if not self.stack.is_empty():
+            unclosed_tag = self.stack.peek()
+            return self.set_error(
+                "Unclosed tag: " + unclosed_tag[0],
+                unclosed_tag[1]
+            )
         return True
