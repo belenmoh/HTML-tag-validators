@@ -99,7 +99,12 @@ class Tokenizer:
             
         self.advance()
         tag_content = tag_content.strip()
-
+        
+        if not tag_content:
+            token = Token("ERROR", "Missing tag name", start_line)
+            self.tokens.append(token)
+            return
+        
         if tag_content.endswith("/"):
             tag_content = tag_content[:-1].strip()
 
